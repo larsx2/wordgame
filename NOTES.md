@@ -2,8 +2,8 @@
 
 This is the implementation for the Fleet Word Game challenge focusing on the backend perspective.
 
-It doesn't change anything on the specifications requested in terms of ports, API paths and general dynamics. 
-A few undefined aspects like messages on winning and error messages were added.
+Here are some descriptions of how the game can be played as well as showing how different requirements are met.
+
 
 ## How to run the tests?
 
@@ -56,7 +56,7 @@ As we can see, the game #3 has the word `RECEIPTER` as the target. Let's make so
 ## A losing game
 
 ```bash
-# Great, now we got two positions in this guess, we keep all our guesses remaining intact
+# R matched 2 positions and we still have all our guesses attempts available
 $ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb", "guess": "R"}' | jq
 {
   "id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb",
@@ -64,7 +64,7 @@ $ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979
   "guesses_remaining": 9
 }
 
-# R only worked in the past guess, now it is counted as a bad guess and we lost one attempt
+# Since we used R already, this time it counts as a bad attempt and our guesses_remaining gets decremented
 $ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb", "guess": "R"}' | jq
 {
   "id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb",
@@ -72,7 +72,7 @@ $ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979
   "guesses_remaining": 8
 }
 
-# E was another two-points win!
+# E was another three-points win!
 curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb", "guess": "E"}' | jq
 {
   "id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb",
@@ -80,7 +80,7 @@ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d97924
   "guesses_remaining": 8
 }
 
-# Now let's fail the game by making a bunch of mistakes
+# All good for now, let's fail this game by failing in multiple attempts
 $ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb", "guess": "E"}' | jq
 {
   "id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb",
@@ -88,6 +88,7 @@ $ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979
   "guesses_remaining": 7
 }
 
+# The service verifies that we send only letters
 $ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979246eb", "guess": "??"}' | jq
 {
   "message": "Remember that your guess should be a letter"
@@ -115,18 +116,18 @@ $ curl -s -XPOST localhost:1337/guess -d'{"id": "bd492cbf-d7b0-4af0-a86a-e05d979
 }
 ```
 
-As we can see, after we exhausted our attempts, the game gets removed from our pool.
+We lost the game and the server removes it from the game pool. Now let's focus on winning the next one.
 
 ## A winning game
 
-Let's play a game where we are actually going to win now.
+Let's create another game and test a winning scenario.
 
 ```bash
 
 $ go run cmd/main.go
 
 2022/05/15 05:05:08 Starting server on http://localhost:1337
-2022/05/15 05:05:19 [#4 - NEW GAME] Goal: PUBAL, {ID:3c3d49a4-6dd1-423a-b1e0-cd44dfa062db Current:_____ GuessesRemaining:5}
+2022/05/15 05:05:19 [#1 - NEW GAME] Goal: PUBAL, {ID:3c3d49a4-6dd1-423a-b1e0-cd44dfa062db Current:_____ GuessesRemaining:5}
 
 
 # This is a short one, let's win this one!
@@ -138,6 +139,14 @@ $ curl -s -XPOST localhost:1337/guess -d'{"id": "3c3d49a4-6dd1-423a-b1e0-cd44dfa
   "guesses_remaining": 5
 }
 
+$ curl -s -XPOST localhost:1337/guess -d'{"id": "3c3d49a4-6dd1-423a-b1e0-cd44dfa062db", "guess": "U"}' | jq
+{
+  "id": "3c3d49a4-6dd1-423a-b1e0-cd44dfa062db",
+  "current": "PU___",
+  "guesses_remaining": 5
+}
+
+# A mistake, we lost 1 guess
 $ curl -s -XPOST localhost:1337/guess -d'{"id": "3c3d49a4-6dd1-423a-b1e0-cd44dfa062db", "guess": "V"}' | jq
 {
   "id": "3c3d49a4-6dd1-423a-b1e0-cd44dfa062db",
@@ -174,4 +183,4 @@ $ curl -s -XPOST localhost:1337/guess -d'{"id": "3c3d49a4-6dd1-423a-b1e0-cd44dfa
 }
 ```
 
-Now we won a game! And after that we saw how it got removed now that there is no longer anything to do with it.
+After winning the game the server cleans the game since it wont be used anymore.
