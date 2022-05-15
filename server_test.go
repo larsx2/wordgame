@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-  "io"
-  "log"
+	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -75,7 +75,7 @@ func TestServer(t *testing.T) {
 		t.Fatal(fmt.Errorf("wordlist load: %q", err))
 	}
 
-  log.SetOutput(io.Discard)
+	log.SetOutput(io.Discard)
 
 	server := NewGameServer(":1337", store)
 	_ = server.Init()

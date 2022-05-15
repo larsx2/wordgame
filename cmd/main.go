@@ -2,10 +2,11 @@ package main
 
 import (
 	"fmt"
-	"github.com/fleetdm/wordgame"
 	"log"
 	"math/rand"
 	"time"
+
+	"github.com/fleetdm/wordgame"
 )
 
 const (

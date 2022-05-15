@@ -92,7 +92,7 @@ func (s *GameServer) NewGameHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	if r.Method != http.MethodPost {
-		http.Error(w, "this endpoint only works with POST", http.StatusMethodNotAllowed)
+		http.Error(w, "This endpoint only works with POST", http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -128,13 +128,15 @@ func (s *GameServer) GuessWordHandler(w http.ResponseWriter, r *http.Request) {
 
 	game, err := s.GetGame(gameRequest.ID)
 	if err != nil {
-		jsonEncode(w, fmt.Sprintf("%s", err), http.StatusBadRequest)
+		jsonEncode(w, fmt.Sprintf("%s", err), http.StatusNotFound)
 		return
 	}
 
 	score := game.Score()
 	if score.GuessesRemaining < 1 {
+		jsonEncode(w, "This game does no longer exist", http.StatusNotFound)
 		s.DeleteGame(game.ID)
+		return
 	}
 
 	score, err = game.Guess(gameRequest.Guess)
@@ -158,6 +160,7 @@ func (s *GameServer) GuessWordHandler(w http.ResponseWriter, r *http.Request) {
 
 		log.Printf("[GAME OVER] player %s game '%s'", status, game.Target)
 		fmt.Fprint(w, string(jsonResult))
+		s.DeleteGame(game.ID)
 		return
 	}
 

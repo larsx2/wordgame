@@ -5,12 +5,12 @@ import (
 )
 
 func TestStore(t *testing.T) {
-  t.Skip()
+	t.Skip()
 
 	store := NewWordStore("words.txt")
 	store.Load()
 
-  // TODO: tweak PRNG source
+	// TODO: tweak PRNG source
 
 	t.Run("test deterministic words", func(t *testing.T) {
 		targets := []string{
